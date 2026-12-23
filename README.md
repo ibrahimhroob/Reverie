@@ -4,6 +4,8 @@ A video editor for Apple silicon Macs, with an assistant that edits the timeline
 
 Reverie is a native app: Swift, AVFoundation for decoding, one Metal pass per frame for every layer and effect, and the media engine for encoding. During playback and video export, frames stay in shared memory from decoder to GPU to encoder.
 
+![The Reverie editor: media library, preview, colour controls and a timeline with captions, titles, video, narration and music](docs/images/editor.jpg)
+
 ## Build
 
 Requires macOS 26 or later and the Xcode Command Line Tools (`xcode-select --install`). Full Xcode isn't needed.
@@ -16,6 +18,42 @@ open dist/Reverie.app
 The app is signed for local use only. To give it to someone else, sign and notarise it with your own Developer ID.
 
 Optional: `brew install ffmpeg` lets Reverie import formats macOS can't open, such as MKV and WebM.
+
+## How to use it
+
+[![A short tour of Reverie, from a new project to the finished film](docs/images/how-to-use.gif)](docs/how-to-use-reverie.mp4)
+
+[Watch the full video with sound](docs/how-to-use-reverie.mp4) (1 min 26 s).
+
+1. **Start a project.** Pick a shape: landscape, vertical, square, or match your first clip.
+2. **Add your footage.** Drop videos, photos and music into the Media tab, or click **Import**.
+3. **Build the timeline.** Drag clips down to it, or double-click one to add it at the playhead.
+4. **Cut.** Drag a clip's edge to trim it. To take out a section, press S to split at the playhead on each side of it, then select that piece and press Delete. The gap closes by itself.
+5. **Add transitions and looks.** Open **Effects**. Click a transition to put it on the nearest cut, or select a clip and click a look.
+6. **Add a title.** Open **Titles**, pick a style and type your words in the panel on the right.
+7. **Caption the speech.** Open **Words** and click **Transcribe**, then pick a caption style. **Cut “um”s** and **Cut pauses** tidy the speech.
+8. **Or ask for it.** Press ⌘/ and describe the edit to Claude or ChatGPT. ⌘Z undoes the whole request.
+9. **Export.** Press ⌘E, choose a format and click **Export**.
+
+## Screenshots
+
+**Ask for an edit.** The assistant works on your timeline and shows each step.
+
+![Reverie with the assistant open. Claude has trimmed the clips, added crossfades and music, and listed each step](docs/images/assistant.jpg)
+
+**Colour.** Looks are previewed on your own footage, with wheels and curves for fine control.
+
+![The Effects tab with a grid of looks shown on a mountain clip, beside colour wheels and curves](docs/images/colour.jpg)
+
+**Words.** Read the transcript, cut the video by deleting words, and style the captions.
+
+![The Words tab with the transcript, beside the caption settings](docs/images/captions.jpg)
+
+**Export.** HEVC, H.264, ProRes, GIF or sound only.
+
+![The export window over the editor](docs/images/export.jpg)
+
+The scenery and narration in the pictures and video were computer-generated for the demo.
 
 ## What it does
 

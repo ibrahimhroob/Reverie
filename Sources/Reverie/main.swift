@@ -13,7 +13,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         window = NSWindow(contentRect: CGRect(x: 0, y: 0, width: 1500, height: 920), styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
         window.title = "Reverie"; window.titlebarAppearsTransparent = true; window.titleVisibility = .hidden
         window.appearance = NSAppearance(named: .darkAqua); window.backgroundColor = Theme.NS.window
-        window.minSize = CGSize(width: 1080, height: 640); window.isReleasedWhenClosed = false; window.delegate = self
+        window.minSize = CGSize(width: 1190, height: 640); window.isReleasedWhenClosed = false; window.delegate = self
         window.contentView = NSHostingView(rootView: Root(model: model).ignoresSafeArea())
         window.center(); window.setFrameAutosaveName("main")
         window.makeKeyAndOrderFront(nil)

@@ -163,29 +163,36 @@ struct Viewer: View {
 
 struct Timecode: View {
     let model: AppModel
+    var short = false
     var body: some View {
         let p = model.project
         HStack(spacing: 5) {
             Text(formatTime(model.session.playhead, fps: p.settings.fps)).foregroundStyle(Theme.text)
-            Text("/").foregroundStyle(Theme.faint)
-            Text(formatTime(p.duration, fps: p.settings.fps)).foregroundStyle(Theme.faint)
+            if !short {
+                Text("/").foregroundStyle(Theme.faint)
+                Text(formatTime(p.duration, fps: p.settings.fps)).foregroundStyle(Theme.faint)
+            }
         }.font(.system(size: 12, weight: .medium).monospacedDigit()).lineLimit(1).fixedSize()
     }
 }
 
 struct Transport: View {
     let model: AppModel
+    /// The side controls give way before they reach the play buttons in the middle.
+    @UIState private var width: CGFloat = 1000
     var body: some View {
         @Bindable var engine = model.engine
         ZStack {
             HStack {
-                Timecode(model: model)
+                Timecode(model: model, short: width < 460)
                 Spacer()
-                Image(systemName: "speaker.wave.2").font(.system(size: 10)).foregroundStyle(Theme.faint)
-                Slider(value: $engine.volume, in: 0...1).controlSize(.mini).frame(width: 64).help("Preview volume. Doesn't affect exports.")
-                Menu {
+                if width >= 620 {
+                    Image(systemName: "speaker.wave.2").font(.system(size: 10)).foregroundStyle(Theme.faint)
+                    Slider(value: $engine.volume, in: 0...1).controlSize(.mini).frame(width: 64).help("Preview volume. Doesn't affect exports.")
+                }
+                if width >= 460 { Menu {
                     ForEach([(2160, "Full"), (1080, "1080p"), (720, "720p"), (480, "480p")], id: \.0) { v, t in Button { engine.maxHeight = v; UserDefaults.standard.set(v, forKey: "previewHeight") } label: { if engine.maxHeight == v { Label(t, systemImage: "checkmark") } else { Text(t) } } }
-                } label: { Text(verbatim: engine.maxHeight == 2160 ? "Full" : "\(engine.maxHeight)p").font(.system(size: 11)) }.menuStyle(.borderlessButton).tint(Theme.dim).fixedSize().help("Preview quality. Exports always use full quality.")
+                } label: { Text(verbatim: engine.maxHeight == 2160 ? "Full" : "\(engine.maxHeight)p").font(.system(size: 11)) }.menuStyle(.borderlessButton).tint(Theme.dim).fixedSize().help("Preview quality. Exports always use full quality.") }
                 IconButton("camera", "Save this frame as an image") { model.saveFrame() }
                 IconButton(model.cinema ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right", model.cinema ? "Back to editing (Esc)" : "Large preview (F)") { model.cinema.toggle() }
             }
@@ -201,6 +208,6 @@ struct Transport: View {
                 if engine.isPlaying, abs(engine.rate) != 1 || engine.rate < 0 { Text(String(format: "%g×", engine.rate)).font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.accent) }
             }
         }
-        .padding(.horizontal, 12).frame(height: 46).background(Theme.panel)
+        .padding(.horizontal, 12).frame(height: 46).background(Theme.panel).onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
     }
 }
