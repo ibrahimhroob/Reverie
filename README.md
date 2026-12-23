@@ -21,9 +21,9 @@ Optional: `brew install ffmpeg` lets Reverie import formats macOS can't open, su
 
 ## How to use it
 
-[![A short tour of Reverie, from a new project to the finished film](docs/images/how-to-use.gif)](docs/how-to-use-reverie.mp4)
+![A short tour of Reverie, from a new project to the finished film](docs/images/how-to-use.gif)
 
-[Watch the full video with sound](docs/how-to-use-reverie.mp4) (1 min 26 s).
+[Download the full video with sound](docs/how-to-use-reverie.mp4?raw=true) (1 min 26 s, 8 MB). GitHub doesn't play videos stored in a repository.
 
 1. **Start a project.** Pick a shape: landscape, vertical, square, or match your first clip.
 2. **Add your footage.** Drop videos, photos and music into the Media tab, or click **Import**.
