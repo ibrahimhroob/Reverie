@@ -62,20 +62,22 @@ public enum TimelineBuilder {
         var pending: [Pending] = []
         for track in project.videoTracks where !track.hidden {
             let clips = track.clips.filter(\.enabled)
-            func joins(_ i: Int) -> Transition? {
+            // The whole frames a transition covers, worked out once per cut so both clips use the same ones. Rounding each
+            // clip's own times could put them a frame apart, and the track below would show between two sliding pictures.
+            // Starting between two frames would let the incoming shot show at full strength for one frame before its fade.
+            func joins(_ i: Int) -> (kind: TransitionKind, start: CMTime, end: CMTime)? {
                 guard i > 0, i < clips.count, let tr = clips[i].transitionIn, tr.duration > 0, abs(clips[i].start - clips[i - 1].end) < project.frame * 0.5 else { return nil }
-                return Transition(tr.kind, min(tr.duration, clips[i - 1].duration * 0.9, clips[i].duration * 0.9))
+                let length = min(tr.duration, clips[i - 1].duration * 0.9, clips[i].duration * 0.9)
+                let frames = max(1, Int32((length / fd.seconds).rounded())), first = Int32((clips[i].start / fd.seconds).rounded()) - frames / 2
+                return (tr.kind, CMTimeMultiply(fd, multiplier: first), CMTimeMultiply(fd, multiplier: first + frames))
             }
             for (i, clip) in clips.enumerated() {
                 let inT = joins(i), outT = joins(i + 1)
-                let head = (inT?.duration ?? 0) / 2, tail = (outT?.duration ?? 0) / 2
-                let start = grid(clip.start - head), end = grid(clip.end + tail)
+                let start = inT?.start ?? grid(clip.start), end = outT?.end ?? grid(clip.end)
                 guard CMTimeCompare(end, start) > 0 else { continue }
                 var layer = RenderLayer(clipID: clip.id, span: TimeSpan(start.seconds, end.seconds))
-                // Whole frames, the same ones for both clips. An effect that began between two frames would let
-                // the incoming shot show at full strength for one frame before its fade.
-                if let inT { layer.transitionIn = (inT.kind, TimeSpan(start.seconds, grid(clip.start + head).seconds)) }
-                if let outT { layer.transitionOut = (outT.kind, TimeSpan(grid(clip.end - tail).seconds, end.seconds)) }
+                if let inT { layer.transitionIn = (inT.kind, TimeSpan(inT.start.seconds, inT.end.seconds)) }
+                if let outT { layer.transitionOut = (outT.kind, TimeSpan(outT.start.seconds, outT.end.seconds)) }
                 if let id = clip.assetID {
                     guard let asset = project.asset(id), asset.exists else { missing.append(clip.id); continue }
                     if asset.kind == .image { images[clip.id] = asset.url; layer.imageKey = clip.id }

@@ -164,6 +164,23 @@ import AVFoundation
         #expect(wrong.isEmpty, "\(wrong.sorted { $0.key < $1.key }.prefix(4))")
     }
 
+    /// Two clips that slide past each other stay edge to edge, so the track below never shows in between.
+    @Test(arguments: [0.5, 0.3, 0.7]) func slidingTransitionsLeaveNoGap(_ length: Double) async throws {
+        var p = Project(); p.settings.width = 640; p.settings.height = 360
+        // Half of 15, 9 or 21 frames falls between two frames, at cuts whose times carry ordinary rounding noise.
+        let clips = (0..<24).map { i in
+            var c = solid(RGBA(0, 1, 0), Double(i) * 1.2, 1.2)
+            if i > 0 { c.transitionIn = Transition(i % 2 == 0 ? .slideLeft : .whipPan, length) }
+            return c
+        }
+        p.tracks[0].clips = [solid(RGBA(1, 0, 0), 0, clips.last!.end)]
+        p.addTrack(.video); p.tracks[1].clips = clips
+        let url = Fixtures.out("mp4"); _ = try await Exporter.export(p, to: url, settings: ExportSettings(format: .hevc))
+        var gaps: [Int] = []
+        let n = try await decode(url) { i, x in if (0..<64).contains(where: { x.at((Double($0) + 0.5) / 64, 0.5).x > 0.5 }) { gaps.append(i) } }
+        #expect(n == 864 && gaps.isEmpty, "the track below shows in frames \(gaps)")
+    }
+
     /// One caption follows another without the strip blinking off in between.
     @Test func captionsDontBlinkWhenTheyChange() async throws {
         var p = Project()
